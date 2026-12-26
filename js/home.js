@@ -1,13 +1,12 @@
 import { studied, MIN } from './rules.js';
-import { readJournal, writeJournal, addTodo, toggleTodo, removeTodo, tidy, today, week, total, setGoal } from './journal.js';
+import { readJournal, writeJournal, addTodo, toggleTodo, removeTodo, tidy, today, setGoal, addSubject, removeSubject } from './journal.js';
 import { now } from './dev.js';
 
 const $ = s => document.querySelector(s);
-const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
-const hm = ms => { const m = Math.floor(ms / MIN); return m ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : '0'; };
+export const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
 
 let memory = null;                       // 存不進手機時，至少這次打開期間還看得到
-const read = () => memory ?? readJournal();
+export const read = () => memory ?? readJournal();
 export function change(f) { const j = read(), r = f(j); memory = writeJournal(j) ? null : j; return r; }
 
 function todoRow(t) {
@@ -29,26 +28,23 @@ export function renderHome() {
   $('#goal').textContent = !j.goal ? '設定每天要讀多久' : ms >= j.goal * MIN ? `達到 ${j.goal / 60} 小時了` : `目標 ${j.goal / 60} 小時`;
   $('#todos').replaceChildren(...j.todos.map(todoRow));
 }
-export function renderLog() {
-  const j = read(), w = week(j, now()), top = Math.max(60 * MIN, ...w.map(d => d.ms)), all = total(j);
-  $('#sum').textContent = all ? studied(all) : '還沒有紀錄'; $('#count').textContent = all ? `${j.rounds.length} 輪` : '讀完第一輪就會出現在這裡';
-  $('#weekSum').textContent = `這週 ${studied(w.reduce((n, d) => n + d.ms, 0))}`;
-  $('#week').replaceChildren(...w.map(d => {
-    const n = el('div', '', d.now ? 'now' : ''), tube = el('i', '', 'in'), fill = el('b'); fill.style.height = `${d.ms / top * 100}%`;
-    tube.append(fill); n.append(el('em', hm(d.ms)), tube, el('span', d.name)); return n;
-  }));
-  const key = t => new Date(t).toDateString(), t = now(), yesterday = new Date(t); yesterday.setDate(yesterday.getDate() - 1);
-  const rows = [...j.rounds].sort((a, b) => b.at - a.at).slice(0, 100);
-  $('#roundsTitle').hidden = !rows.length;
-  $('#rounds').replaceChildren(...rows.map(r => {
-    const li = el('li'), d = new Date(r.at);
-    li.append(el('span', key(r.at) === key(t) ? '今天' : key(r.at) === yesterday.toDateString() ? '昨天' : `${d.getMonth() + 1}/${d.getDate()}`), el('p', r.text), el('strong', studied(r.at - r.startedAt)));
-    return li;
-  }));
-}
-
 $('#todoForm').onsubmit = e => { e.preventDefault(); const i = $('#todoText'); if (change(j => addTodo(j, i.value))) { i.value = ''; renderHome(); } };
 const box = $('#goalBox');
 $('#goal').onclick = () => box.showModal();
 box.onclick = e => { if (e.target === box) box.close(); };          // 點外面就關掉
 for (const b of document.querySelectorAll('#goalBox [data-goal]')) b.onclick = () => { change(j => setGoal(j, Number(b.dataset.goal))); box.close(); renderHome(); };
+
+/* 科目 */
+const subjectBox = $('#subjectBox');
+export function renderSubject() {
+  const j = read(); $('#subject').textContent = j.subject || '選科目';
+  $('#subjectList').replaceChildren(...['', ...j.subjects].map(name => {
+    const li = el('li'), b = el('button', name || '自習', 'choose'); b.setAttribute('aria-pressed', name === j.subject);
+    b.onclick = () => { change(x => { x.subject = name; }); subjectBox.close(); renderSubject(); }; li.append(b);
+    if (name) { const del = el('button', '×', 'del'); del.setAttribute('aria-label', `刪除科目「${name}」，已經讀的紀錄會留著`); del.onclick = () => { change(x => removeSubject(x, name)); renderSubject(); }; li.append(del); }
+    return li;
+  }));
+}
+$('#subject').onclick = () => { renderSubject(); subjectBox.showModal(); };
+subjectBox.onclick = e => { if (e.target === subjectBox) subjectBox.close(); };
+$('#subjectForm').onsubmit = e => { e.preventDefault(); const i = $('#subjectText'); if (change(j => addSubject(j, i.value))) { i.value = ''; subjectBox.close(); renderSubject(); } };

@@ -22,6 +22,6 @@ export const vis=async h=>{document.hidden=h;L.visibilitychange();await flush()}
 export const scr=()=>document.body.dataset.screen;export const clock=()=>new Date(wall).toLocaleTimeString('zh-TW',{hour12:false});
 export const st=(sno,r)=>({sno,sna:'YouBike2.0_站'+sno,sarea:'文山區',act:'1',available_rent_bikes:r,available_return_bikes:5});
 export const iso=ms=>new Date(wall+ms).toISOString();
-export async function openPick(){await import('../../js/main.js');await flush();$('#begin').onclick();await flush();}
+export async function openPick(){store.set('until-seen','1');await import('../../js/main.js');await flush();$('#begin').onclick();await flush();}
 export async function start(l){await openPick();stops[l].onclick();await flush();$('#go').onclick();await flush();}
-export const rep=(...x)=>console.log(process.argv[2],clock(),scr(),'|',$('#time').textContent,$('#doneSay').textContent,$('#total').textContent,...x);
+export const rep=(...x)=>console.log(process.argv[2],clock(),scr(),'|',$('#ticket .t-why').textContent,$('#ticket .t-spent').textContent,...x);

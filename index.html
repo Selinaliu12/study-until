@@ -11,8 +11,15 @@
 <script type="module" src="js/main.js"></script>
 </head>
 <body data-screen="home">
+<section class="phone day intro" id="intro" aria-label="怎麼玩" hidden>
+  <button class="skip" id="skip">跳過</button>
+  <div class="ipage"><div class="pic" id="bikeIntro"></div><h2>幾點下課，<br>讓台北決定</h2><p class="sub">不設鬧鐘，等一件真的會發生的事</p></div>
+  <div class="ipage" hidden><div class="pic"><div class="station"><p>政大一街口</p><div class="docks"><i class="on"></i><i></i><i></i><i></i><i></i></div><span>剩 1 台</span></div></div><h2>車被借光，<br>就下課</h2><p class="sub">都沒發生也不怕，最晚的時間一定放你走</p></div>
+  <div class="ipage" hidden><div class="pic" aria-hidden="true"><article class="ticket mini"><header><span>下課車票</span><span class="t-no">No. 001</span></header><p class="why t-why">政大一街口的 YouBike 被借光了</p><div class="trip"><p><small>上車</small><b class="t-on">20:50</b></p><i></i><p><small>下車</small><b class="t-off">22:33</b></p></div><div class="facts"><p><small>讀了</small><b class="t-spent">1 小時 43 分</b></p><p><small>科目</small><b class="t-subject">統計學</b></p><p><small>日期</small><b class="t-day">12/26</b></p></div></article></div><h2>每讀完一輪，<br>拿一張車票</h2><p class="sub">上面寫著，是什麼事放你走的</p></div>
+  <div class="dots" id="dots" aria-hidden="true"></div><button class="key go up" id="next">下一步</button>
+</section>
 <section class="phone day home" id="home" aria-label="首頁" hidden>
-  <p class="date" id="date"></p>
+  <div class="line"><p class="date" id="date"></p><button class="link" id="how">怎麼玩</button></div>
   <div id="bikeHome"></div>
   <div class="meter in"><div class="charge" id="todayFill"></div></div>
   <div class="today"><p><span id="todayWord"></span><strong id="todayTime"></strong></p><button id="goal"></button></div>
@@ -21,13 +28,20 @@
   <dialog id="goalBox" aria-labelledby="goalTitle"><h2 id="goalTitle">每天要讀多久</h2><div class="hours"><button class="key up" data-goal="60">1 小時</button><button class="key up" data-goal="120">2 小時</button><button class="key up" data-goal="180">3 小時</button><button class="key up" data-goal="240">4 小時</button><button class="key up" data-goal="360">6 小時</button><button class="key up" data-goal="480">8 小時</button></div><button class="none" data-goal="0">先不設定</button></dialog>
 </section>
 <section class="phone day log" id="log" aria-label="紀錄" hidden>
-  <p class="date">一共讀了</p><p class="sum"><strong id="sum"></strong><span id="count"></span></p>
-  <h2 id="weekSum"></h2><div class="week" id="week"></div>
-  <h2 id="roundsTitle">讀到這些事為止</h2><ul class="rounds" id="rounds"></ul>
+  <div class="seg in" role="group" aria-label="看車票或統計"><button data-view="tickets">車票夾</button><button data-view="stats">統計</button></div>
+  <div id="tickets"><p class="sub" id="count"></p><ul class="rounds" id="rounds"></ul></div>
+  <div id="stats" hidden>
+    <div class="kinds" role="group" aria-label="統計範圍"><button data-kind="day">日</button><button data-kind="week">週</button><button data-kind="month">月</button></div>
+    <div class="line pager"><button id="earlier" aria-label="往前">‹</button><span id="range"></span><button id="later" aria-label="往後">›</button></div>
+    <p class="sum" id="sum"></p><div id="chart"></div><ul class="subjects" id="subjects"></ul>
+  </div>
   <div class="dock"><nav class="tabs" aria-label="主選單"><button data-tab="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>首頁</button><button data-tab="log" aria-current=page><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>紀錄</button></nav></div>
+  <dialog id="cardBox" aria-label="這張車票"><button class="link close" id="cardClose">關閉</button><article class="ticket mini" id="card"><header><span>下課車票</span><span class="t-no"></span></header><p class="why t-why"></p><div class="trip"><p><small>上車</small><b class="t-on"></b></p><i></i><p><small>下車</small><b class="t-off"></b></p></div><div class="facts"><p><small>讀了</small><b class="t-spent"></b></p><p><small>科目</small><b class="t-subject"></b></p><p><small>日期</small><b class="t-day"></b></p></div></article>
+    <form id="editForm"><label>科目<select id="editSubject"></select></label><div class="hm"><label>讀了幾小時<input id="editH" type="number" inputmode="numeric" min="0" max="23"></label><label>幾分<input id="editM" type="number" inputmode="numeric" min="0" max="59"></label></div>
+    <div class="row2"><button type="button" class="key up" id="cardSave">存成圖片</button><button class="key go up">儲存修改</button></div></form><button class="none" id="remove"></button></dialog>
 </section>
 <section class="phone day pick" id="pick" aria-label="選時間" hidden>
-  <div class="top"><button id="back" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><p class="hint" id="hint" role="status">踩踏板，決定要讀多久</p></div>
+  <div class="top"><button id="back" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><p class="hint" id="hint" role="status">踩踏板，決定要讀多久</p><button id="subject"></button></div>
   <div id="bikeDay"></div>
   <div class="meter in"><div class="charge" id="charge"></div></div>
   <div class="stops" role="group" aria-label="要讀多久">
@@ -35,24 +49,25 @@
   </div>
   <div class="well in"><h1 class="say" id="say" aria-live="polite"></h1><button class="retry" id="retry" hidden>再試一次</button></div>
   <div class="row"><button class="key up" id="again">換一件</button><button class="key go up" id="go">開始讀</button></div>
+  <dialog id="subjectBox" aria-labelledby="subjectTitle"><h2 id="subjectTitle">這一輪讀什麼</h2><ul id="subjectList"></ul><form id="subjectForm" class="in"><input id="subjectText" aria-label="新的科目" placeholder="新的科目" maxlength="12" enterkeyhint="done" autocomplete="off"><button>加入</button></form></dialog>
 </section>
 <section class="phone night" id="read" aria-label="讀書中" hidden>
+  <div class="bar"><span class="subj" id="readSubject"></span><span class="late" id="late"></span></div>
   <div id="bikeNight"></div>
   <p class="clock" id="elapsed" role="timer" aria-label="已經讀了"></p>
-  <h2 class="say" id="readSay"></h2>
-  <p class="live" id="live"></p>
-  <p class="when" id="when"></p>
+  <h2 id="head"></h2>
+  <p class="sub" id="note"></p>
+  <div class="docks" id="docks" role="img" hidden></div>
   <p class="rest" id="rest" role="status" hidden>起來走 10 分鐘吧</p>
   <p class="note" id="awake"></p>
-  <div class="row one"><button class="key up" id="stop">長按結束</button></div>
+  <div class="row2"><button class="key up" id="pause">暫停</button><button class="key up" id="stop">長按結束</button></div>
 </section>
 <section class="phone sun" id="done" aria-label="下課了" hidden>
-  <div id="bikeSun"></div>
-  <p class="time" id="time"></p>
-  <h2 class="say" id="doneSay" tabindex="-1"></h2>
-  <p class="total" id="total"></p>
-  <p class="away" id="away" hidden><span id="awaySay"></span><button id="trim"></button></p>
-  <div class="row"><button class="key up" id="toHome">回首頁</button><button class="key up" id="more">再來一輪</button></div>
+  <h2 class="doneTitle" id="doneTitle" tabindex="-1">下課了</h2>
+  <article class="ticket " id="ticket"><header><span>下課車票</span><span class="t-no"></span></header><p class="why t-why"></p><div class="trip"><p><small>上車</small><b class="t-on"></b></p><i></i><p><small>下車</small><b class="t-off"></b></p></div><div class="facts"><p><small>讀了</small><b class="t-spent"></b></p><p><small>科目</small><b class="t-subject"></b></p><p><small>日期</small><b class="t-day"></b></p></div></article>
+  <p class="short" id="short" hidden>不到 1 分鐘，這次沒有車票</p>
+  <p class="away" id="away" hidden>螢幕關著的時候，時間也算進去了<button id="trim"></button></p>
+  <div class="row2"><button class="key up" id="keep">存成圖片</button><button class="key up" id="toHome">回首頁</button></div>
 </section>
 </body>
 </html>

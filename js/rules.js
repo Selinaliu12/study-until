@@ -21,6 +21,12 @@ export function decide(session, now, hit) {
   return null;
 }
 
+// 真正讀了多久：開始到結束，扣掉暫停。from、to 可以只算其中一段（例如今天）
+export function spent(r, from = -Infinity, to = Infinity) {
+  const a = Math.max(r.startedAt, from), b = Math.min(r.at, to), cut = (r.breaks ?? []).reduce((n, x) => n + Math.max(0, Math.min(b, x.to ?? Infinity) - Math.max(a, x.from)), 0);
+  return Math.max(0, b - a - cut);
+}
+
 // 每次查看前呼叫。since 是「從什麼時候開始算數」，平常固定在最早下課時間；
 // 中間離開太久（gap），就從回來那一刻重新看，錯過的不補算
 export function touch(session, now, gap = 2 * MIN) {
@@ -56,4 +62,5 @@ export function followClock(session, now) {
   if (back <= 0) return;
   session.startedAt -= back; session.lastCheck = now;
   if (session.since) session.since -= back;
+  for (const b of session.breaks ?? []) { b.from -= back; if (b.to) b.to -= back; }
 }
