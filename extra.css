@@ -1,0 +1,47 @@
+
+/* 以下是正式版才需要的：滿版、縮放、狀態 */
+[hidden]{display:none!important}
+body{padding:0;background:#dde4e6}
+body[data-screen=read]{background:#1a2226}
+body[data-screen=done]{background:#f5bd2c}
+.phone{height:auto;min-height:max(560px,100dvh);max-width:430px;margin:0 auto;border-radius:0;padding:max(20px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom))}
+.hint{position:static}
+/* 固定比例並置中，車才不會偏右被切掉，踩踏的圓心也才對得準 */
+.bike{width:min(100% + 56px,46dvh,390px);height:auto;margin:0 0 0 50%;transform:translateX(-50%)}
+.say span{display:block}
+.well{flex:none;flex-wrap:wrap;gap:8px}
+.say{overflow-wrap:anywhere}
+.retry{min-height:44px;text-decoration:underline;font-weight:700}
+.key:disabled{opacity:.45;cursor:default}
+.rest{margin-top:24px;font-size:18px;color:#f5b414}
+.total{font-size:16px;font-weight:500;color:var(--soft);margin:8px 0 24px}
+#doneSay{outline:none}
+#stop{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stop::after{content:"";position:absolute;inset:0;background:#f5b41440;transform:scaleX(0);transform-origin:left}
+#stop.holding::after{transform:scaleX(1);transition:transform 1.2s linear}
+#done{animation:dawn 2.4s ease-out}
+@keyframes dawn{from{filter:brightness(.15)}}
+/* 上面的 * 管不到 ::after：減少動態時改成直接變色 */
+@media (prefers-reduced-motion:reduce){#stop::after{transform:none;opacity:0}#stop.holding::after{transform:none;opacity:1;transition:none}}
+/* 矮手機：站名長到三行時，按鈕仍留在畫面內 */
+@media (max-height:700px){.well{padding:12px 24px}}
+@media (max-height:620px){
+.bike{width:min(100% + 56px,37dvh,390px)}
+.well{min-height:130px;padding:8px 24px}
+.say{font-size:22px}.say small{font-size:14px}
+.night .say{margin-top:24px}
+.time{font-size:56px;margin:16px 0 8px}
+}
+/* 手機橫放：車在左、文字和按鈕在右 */
+@media (orientation:landscape) and (max-height:559px) and (max-width:960px){
+.phone{max-width:none;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) calc(50% + 14px)}
+#bikeDay,#bikeNight,#bikeSun,#pick .hint,#pick .meter{position:absolute;left:max(28px,env(safe-area-inset-left));right:calc(50% + 14px)}
+#bikeDay,#bikeNight,#bikeSun{top:46px}
+#pick .hint{top:16px}
+#pick .meter{bottom:max(16px,env(safe-area-inset-bottom))}
+.bike{width:min(100%,(100dvh - 116px)*1.35)}
+.well{min-height:100px;margin-top:12px}
+.night .say,.time{margin-top:0}
+.rest{margin-top:8px}
+.note{padding-bottom:8px}
+}

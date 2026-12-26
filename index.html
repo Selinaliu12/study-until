@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>讀到＿＿為止</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-screen="pick">
+<section class="phone day pick" id="pick" aria-label="選時間">
+  <p class="hint">踩踏板，決定要讀多久</p>
+  <div id="bikeDay"></div>
+  <div class="meter in"><div class="charge" id="charge"></div></div>
+  <div class="stops" role="group" aria-label="要讀多久">
+    <button>一下下<span>30–60 分</span></button><button>一陣子<span>1–3 小時</span></button><button>很久<span>3–6 小時</span></button><button>地獄<span>3–6 小時</span></button>
+  </div>
+  <div class="well in"><h1 class="say" id="say" aria-live="polite"></h1><button class="retry" id="retry" hidden>再試一次</button></div>
+  <div class="row"><button class="key up" id="again">換一件</button><button class="key go up" id="go">開始讀</button></div>
+</section>
+<section class="phone night" id="read" aria-label="讀書中" hidden>
+  <div id="bikeNight"></div>
+  <h2 class="say" id="readSay"></h2>
+  <p class="rest" id="rest" role="status" hidden>起來走 10 分鐘吧</p>
+  <p class="note" id="awake"></p>
+  <div class="row one"><button class="key up" id="stop">長按結束</button></div>
+</section>
+<section class="phone sun" id="done" aria-label="下課了" hidden>
+  <div id="bikeSun"></div>
+  <p class="time" id="time"></p>
+  <h2 class="say" id="doneSay" tabindex="-1"></h2>
+  <p class="total" id="total"></p>
+  <div class="row one"><button class="key up" id="more">再來一輪</button></div>
+</section>
+</body>
+</html>

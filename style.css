@@ -1,0 +1,90 @@
+.day{--base:#dde4e6;--hi:#fbfefe;--lo:#b3bfc3;--ink:#26363c;--soft:#50636a;--thin:#8c9ca2;--frame:#fdfcf6;--shine:#d5d3c8;--cover:#f5b414;--tyre:#2b363a;--seat:#2b363a;--weave:#66757b;--metal:#b9c5c9}
+.night{--base:#1a2226;--hi:#35444b;--lo:#0a0e11;--ink:#a9b8bd;--soft:#82949a;--thin:#3a4a51;--frame:#6d7a7e;--shine:#55626a;--cover:#7d621c;--tyre:#2c3a40;--seat:#33424a;--weave:#1a2226;--metal:#36454c}
+.sun{--base:#f5bd2c;--hi:#ffdf78;--lo:#c8920b;--ink:#33270a;--soft:#4f3d0e;--thin:#a87808;--frame:#fffdf5;--shine:#e6d9ae;--cover:#dc9500;--tyre:#33270a;--seat:#33270a;--weave:#8a6a1c;--metal:#fff1c4}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#c9d1d4;padding:32px 16px;line-height:1.6;color:#26363c}
+main{display:flex;flex-wrap:wrap;gap:32px 20px;justify-content:center}
+figure{width:390px;max-width:100%}
+figcaption{font-size:14px;margin-top:12px;text-align:center}
+.phone{background:var(--base);color:var(--ink);height:844px;border-radius:44px;overflow:hidden;padding:32px 28px 36px;display:flex;flex-direction:column}
+.up{box-shadow:-8px -8px 18px var(--hi),8px 8px 18px var(--lo)}
+.in{box-shadow:inset -5px -5px 12px var(--hi),inset 5px 5px 12px var(--lo)}
+.bike{display:block;width:calc(100% + 56px);margin:0 -28px;flex:none}
+.phone{position:relative}
+.hint{position:absolute;top:40px;left:28px;font-size:16px;font-weight:500;color:var(--soft)}
+.pick .bike{cursor:grab;touch-action:none}
+.pick .bike:active{cursor:grabbing}
+
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:16px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.meter{height:28px;border-radius:14px;padding:7px;flex:none}
+.charge{height:14px;border-radius:7px;background:#f5b414;box-shadow:0 0 10px #f5b41480;min-width:14px}
+.stops{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px}
+.stops button{min-height:56px;font-size:16px;font-weight:500;color:var(--soft);line-height:1.35}
+.stops span{display:block;font-size:12px;font-weight:400}
+.stops [aria-pressed=true]{color:var(--ink);font-weight:700}
+.say{font-size:26px;font-weight:700;line-height:1.5}
+.say small{display:block;font-size:16px;font-weight:500;color:var(--soft);line-height:1.7}
+.well{border-radius:24px;padding:20px 24px;min-height:176px;display:flex;align-items:center;margin-top:16px}
+.key{min-height:60px;font-size:17px;font-weight:700;background:var(--base);transition:box-shadow .15s ease-out}
+.key:active{box-shadow:inset -4px -4px 10px var(--hi),inset 4px 4px 10px var(--lo)}
+.go{background:#f5bd2c;color:#33270a}
+.go:active{box-shadow:inset -4px -4px 10px #ffdc6b,inset 4px 4px 10px #cb950d}
+.row{display:grid;grid-template-columns:1fr 1.6fr;gap:20px;margin-top:auto}
+.row.one{grid-template-columns:1fr}
+.night .say{margin-top:52px;font-weight:500}
+.night .key{font-weight:500;font-size:16px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:auto;padding-bottom:20px}
+.note+.row{margin-top:0}
+.beam{animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.4}}
+.time{font-size:72px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;margin:32px 0 12px}
+@media (max-width:420px){body{padding:16px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 以下是正式版才需要的：滿版、縮放、狀態 */
+[hidden]{display:none!important}
+body{padding:0;background:#dde4e6}
+body[data-screen=read]{background:#1a2226}
+body[data-screen=done]{background:#f5bd2c}
+.phone{height:auto;min-height:max(560px,100dvh);max-width:430px;margin:0 auto;border-radius:0;padding:max(20px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom))}
+.hint{position:static}
+/* 固定比例並置中，車才不會偏右被切掉，踩踏的圓心也才對得準 */
+.bike{width:min(100% + 56px,46dvh,390px);height:auto;margin:0 0 0 50%;transform:translateX(-50%)}
+.say span{display:block}
+.well{flex:none;flex-wrap:wrap;gap:8px}
+.say{overflow-wrap:anywhere}
+.retry{min-height:44px;text-decoration:underline;font-weight:700}
+.key:disabled{opacity:.45;cursor:default}
+.rest{margin-top:24px;font-size:18px;color:#f5b414}
+.total{font-size:16px;font-weight:500;color:var(--soft);margin:8px 0 24px}
+#doneSay{outline:none}
+#stop{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stop::after{content:"";position:absolute;inset:0;background:#f5b41440;transform:scaleX(0);transform-origin:left}
+#stop.holding::after{transform:scaleX(1);transition:transform 1.2s linear}
+#done{animation:dawn 2.4s ease-out}
+@keyframes dawn{from{filter:brightness(.15)}}
+/* 上面的 * 管不到 ::after：減少動態時改成直接變色 */
+@media (prefers-reduced-motion:reduce){#stop::after{transform:none;opacity:0}#stop.holding::after{transform:none;opacity:1;transition:none}}
+/* 矮手機：站名長到三行時，按鈕仍留在畫面內 */
+@media (max-height:700px){.well{padding:12px 24px}}
+@media (max-height:620px){
+.bike{width:min(100% + 56px,37dvh,390px)}
+.well{min-height:130px;padding:8px 24px}
+.say{font-size:22px}.say small{font-size:14px}
+.night .say{margin-top:24px}
+.time{font-size:56px;margin:16px 0 8px}
+}
+/* 手機橫放：車在左、文字和按鈕在右 */
+@media (orientation:landscape) and (max-height:559px) and (max-width:960px){
+.phone{max-width:none;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) calc(50% + 14px)}
+#bikeDay,#bikeNight,#bikeSun,#pick .hint,#pick .meter{position:absolute;left:max(28px,env(safe-area-inset-left));right:calc(50% + 14px)}
+#bikeDay,#bikeNight,#bikeSun{top:46px}
+#pick .hint{top:16px}
+#pick .meter{bottom:max(16px,env(safe-area-inset-bottom))}
+.bike{width:min(100%,(100dvh - 116px)*1.35)}
+.well{min-height:100px;margin-top:12px}
+.night .say,.time{margin-top:0}
+.rest{margin-top:8px}
+.note{padding-bottom:8px}
+}
