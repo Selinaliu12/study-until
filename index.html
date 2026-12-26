@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>搬家了</title>
+<style>*{box-sizing:border-box;margin:0}body{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;padding:28px;background:#dde4e6;color:#26363c;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;line-height:1.6}h1{font-size:32px}p{font-size:16px;color:#50636a}a{display:block;margin-top:12px;padding:18px 36px;border-radius:16px;background:#f5bd2c;color:#33270a;font-size:18px;font-weight:700;text-decoration:none;box-shadow:-8px -8px 18px #fbfefe,8px 8px 18px #b3bfc3}</style></head>
+<body><h1>搬到新家了</h1><p id="p">之後都從新網址打開</p><a id="go" href="https://study-until.web.app/">去新家</a>
+<script>
+// 紀錄放在網址的 # 後面帶過去，不會送到伺服器；這裡的紀錄不會被刪掉
+try {
+  const o = {}; for (const k of ['until-journal', 'until-session', 'until-seen']) { const v = localStorage.getItem(k); if (v) o[k] = v; }
+  const n = (JSON.parse(o['until-journal'] || '{}').rounds || []).length;
+  if (o['until-journal'] || o['until-session']) { document.getElementById('go').href += '#from=' + encodeURIComponent(JSON.stringify(o)); document.getElementById('go').textContent = n ? '帶著 ' + n + ' 張車票搬家' : '帶著紀錄搬家'; }
+} catch (e) {}
+</script></body></html>
