@@ -4,7 +4,7 @@ import { load, loadAll } from './sources.js';
 import { save, restore } from './store.js';
 import { bikeSvg, turnBike } from './bike.js';
 import { attachPedal } from './pedal.js';
-import { now, TICK, GAP, fakeFetch } from './dev.js';
+import { now, TICK, GAP, STALE, fakeFetch } from './dev.js';
 
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -45,7 +45,7 @@ async function openPick() {
   const got = await loadAll(fakeFetch(false));
   data = got; loadedAt = now(); picks = {}; pick();
 }
-const stale = () => data && now() - loadedAt > 5 * MIN;
+const stale = () => data && now() - loadedAt > STALE;
 async function redraw() { await openPick(); $('#hint').textContent = '放太久了，幫你重抽了一件'; }
 $('#go').onclick = () => {
   pedal.settle(); if (!picked) return;
