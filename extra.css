@@ -18,7 +18,7 @@ body[data-screen=done]{background:#f5bd2c}
 #doneSay{outline:none}
 #stop{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #stop::after{content:"";position:absolute;inset:0;background:#f5b41440;transform:scaleX(0);transform-origin:left}
-#stop.holding::after{transform:scaleX(1);transition:transform 1.2s linear}
+#stop.holding::after{transform:scaleX(1);transition:transform .8s linear}
 #done{animation:dawn 2.4s ease-out}
 @keyframes dawn{from{filter:brightness(.15)}}
 /* 上面的 * 管不到 ::after：減少動態時改成直接變色 */
@@ -95,3 +95,18 @@ dialog::backdrop{background:#26363c80}
 #pick .hint{position:static}
 .dock{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;padding-top:8px}#log .dock{grid-template-columns:1fr}.tabs{margin:0}
 }
+
+/* 分層的腳踏車與計時 */
+.bike{position:relative}.bike .body{display:block;width:100%;height:auto;position:relative}
+.part{position:absolute;pointer-events:none;will-change:transform;overflow:visible}.over{inset:0;width:100%;height:100%}.arm{transform-origin:46.1538% 68.0556%}
+.clock{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#f5b414;margin-top:28px}
+#read .say{margin-top:16px}
+.live{margin-top:12px;font-size:16px;font-weight:700;color:var(--ink);min-height:1.6em;overflow-wrap:anywhere}
+.when{font-size:14px;color:var(--soft)}
+.away{font-size:14px;margin-bottom:16px}.away button{display:block;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+@media (max-height:620px){.clock{font-size:40px;margin-top:12px}#read .say{margin-top:8px}.live{margin-top:6px}.note{padding-bottom:8px}}
+@media (orientation:landscape) and (max-height:559px) and (max-width:960px){.clock{margin-top:0}}
+#read .bike{width:min(100% + 56px,38dvh,390px)}
+@media (max-height:700px){#read .bike{width:min(100% + 56px,34dvh,390px)}}
+@media (orientation:landscape) and (max-height:559px) and (max-width:960px){#read .bike{width:min(100%,(100dvh - 60px)*1.35)}#read .say{font-size:20px;margin-top:4px}#read .say small{display:inline}.clock{font-size:36px}.live{margin-top:4px;font-size:14px}#awake{padding-bottom:4px;font-size:12px}}
+@media (orientation:landscape) and (max-height:360px){#awake{display:none}#read .row{margin-top:auto}#read .say{font-size:18px}}

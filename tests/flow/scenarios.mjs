@@ -45,7 +45,7 @@ const all = {
   async '常亮被系統收回會再要一次；太晚拿到的會放掉'() {
     await start(1); locks[0].released = true; await go(2 * M); assert.equal(held(), 1);
     let ok; lockDelay.p = new Promise(r => { ok = r; }); locks.at(-1).released = true; await go(M);
-    $('#stop').onpointerdown(); await go(1300); ok(); await flush(); assert.equal(scr(), 'home'); assert.equal(held(), 0);
+    $('#stop').onpointerdown(); await go(1300); ok(); await flush(); assert.equal(scr(), 'done'); $('#toHome').onclick(); assert.equal(held(), 0);
   },
   async '選完放一小時才按，會重抽而不是用舊資料'() {
     await openPick(); await go(60 * M); bikes = 0; $('#go').onclick(); await flush();
@@ -66,9 +66,23 @@ const all = {
     store.set('until-session', JSON.stringify({ tier: 'mid', startedAt: s, event: { type: 'sunset' }, result: { reason: 'event', at, text: '太陽下山了' } }));
     await import('../../js/main.js'); await flush(); assert.equal(JSON.parse(store.get('until-journal')).rounds.length, 1);
   },
-  async '提早結束也算時數，回到首頁'() {
-    await start(1); await go(25 * M); $('#stop').onpointerdown(); await go(1300);
-    const r = JSON.parse(store.get('until-journal')).rounds; assert.equal(scr(), 'home'); assert.equal(r[0].early, true); assert.equal($('#todayTime').textContent, '25 分鐘');
+  async '提早結束：先看到實際讀了多久，再回首頁'() {
+    await start(1); await go(25 * M); $('#stop').onpointerdown(); await go(900);
+    const r = JSON.parse(store.get('until-journal')).rounds; assert.equal(scr(), 'done'); assert.equal($('#total').textContent, '你讀了 25 分鐘'); assert.equal(r[0].early, true);
+    $('#toHome').onclick(); await flush(); assert.equal($('#todayTime').textContent, '25 分鐘');
+  },
+  async '關螢幕兩小時：沒到上限就接著算，提早結束記實際時間'() {
+    await start(1); await go(10 * M); await vis(true); freeze(120 * M); await vis(false); assert.equal(scr(), 'read'); assert.equal($('#elapsed').textContent, '2:10:00');
+    $('#stop').onpointerdown(); await go(900); assert.equal($('#total').textContent, '你讀了 2 小時 10 分');
+  },
+  async '關螢幕超過上限：可以只算到關螢幕那時'() {
+    await start(0); await go(12 * M); await vis(true); freeze(90 * M); await vis(false);
+    assert.equal(scr(), 'done'); assert.equal($('#total').textContent, '你讀了 1 小時'); assert.equal($('#away').hidden, false);
+    $('#trim').onclick(); const r = JSON.parse(store.get('until-journal')).rounds;
+    assert.equal(r.length, 1); assert.equal(r[0].at - r[0].startedAt, 12 * M); assert.equal($('#total').textContent, '你讀了 12 分鐘'); assert.equal($('#away').hidden, true);
+  },
+  async '畫面看得到計時、下課時間和現在的車數'() {
+    bikes = 5; await start(1); await go(65 * 1000); assert.equal($('#elapsed').textContent, '0:01:05'); assert.match($('#live').textContent, /5 台/); assert.match($('#when').textContent, /先讀到 21:00.*最晚 23:00/);
   },
 };
 const name = process.argv[2];

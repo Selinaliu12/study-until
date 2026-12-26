@@ -23,6 +23,8 @@ export function addRound(j, { startedAt, at, text, early = false }) {
   if (at - startedAt < MIN || j.rounds.some(r => r.startedAt === startedAt)) return false;
   j.rounds.push({ startedAt, at, text, early }); return true;
 }
+// 改短某一輪（例如關螢幕之後其實沒在讀）
+export function trimRound(j, startedAt, at) { const r = j.rounds.find(x => x.startedAt === startedAt); if (r && at > startedAt && at < r.at) r.at = at; }
 // 只算落在這段時間裡的部分，跨午夜的一輪兩天各算各的
 const between = (j, from, to) => j.rounds.reduce((n, r) => n + Math.max(0, Math.min(r.at, to) - Math.max(r.startedAt, from)), 0);
 export const total = j => between(j, -Infinity, Infinity);

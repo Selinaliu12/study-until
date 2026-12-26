@@ -38,7 +38,10 @@
 </section>
 <section class="phone night" id="read" aria-label="讀書中" hidden>
   <div id="bikeNight"></div>
+  <p class="clock" id="elapsed" role="timer" aria-label="已經讀了"></p>
   <h2 class="say" id="readSay"></h2>
+  <p class="live" id="live"></p>
+  <p class="when" id="when"></p>
   <p class="rest" id="rest" role="status" hidden>起來走 10 分鐘吧</p>
   <p class="note" id="awake"></p>
   <div class="row one"><button class="key up" id="stop">長按結束</button></div>
@@ -48,6 +51,7 @@
   <p class="time" id="time"></p>
   <h2 class="say" id="doneSay" tabindex="-1"></h2>
   <p class="total" id="total"></p>
+  <p class="away" id="away" hidden><span id="awaySay"></span><button id="trim"></button></p>
   <div class="row"><button class="key up" id="toHome">回首頁</button><button class="key up" id="more">再來一輪</button></div>
 </section>
 </body>
