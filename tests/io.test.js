@@ -34,7 +34,7 @@ test('抓資料：缺欄位的項目丟掉，不會讓判斷出錯', async () =>
   const good = { sno: '1', sna: '甲', act: '1' };
   assert.deepEqual(await load('youbike', reply([good, { sno: '2', act: '1' }, null])), [good]);
   assert.equal(await load('youbike', reply([null, {}])), null);
-  const page = { title: '乙', timestamp: '2026-12-26T12:30:00Z' };
+  const page = { title: '乙', timestamp: '2026-12-26T12:30:00.000Z' };
   assert.deepEqual(await load('wiki', reply({ query: { recentchanges: [page, { timestamp: page.timestamp }, null] } })), [page]);
   assert.deepEqual(await load('wiki', reply({ query: { recentchanges: [] } })), []);
   assert.equal(await load('wiki', reply({ query: { recentchanges: {} } })), null);

@@ -11,13 +11,14 @@ const km = (a, b, c, d) => {
 
 function emptyStation(id, tier, low, high) {
   return {
-    id, tiers: [tier], source: 'youbike',
+    id, tiers: [tier], source: 'youbike', state: true,
     candidates: ({ youbike }) => open(youbike)
       .filter(s => s.sarea === '文山區' && s.available_rent_bikes >= low && s.available_rent_bikes <= high)
       .map(s => ({ type: id, sno: s.sno, lines: [`${nameOf(s)}的`, 'YouBike 被借光'] })),
     check: (e, list, { now }) => {
       const s = open(list).find(x => x.sno === e.sno);
-      return s && s.available_rent_bikes === 0 ? { at: now, text: `${nameOf(s)}的 YouBike 被借光了` } : null;
+      if (typeof s?.available_rent_bikes !== 'number') return undefined;
+      return s.available_rent_bikes === 0 ? { at: now, text: `${nameOf(s)}的 YouBike 被借光了` } : null;
     },
   };
 }
@@ -42,24 +43,26 @@ export const EVENTS = [
     check: (e, _, { now }) => now >= e.at ? { at: e.at, text: '太陽下山了' } : null,
   },
   {
-    id: 'iss', tiers: ['long'], source: 'iss',
+    id: 'iss', tiers: ['long'], source: 'iss', state: true,
     candidates: () => [{ type: 'iss', lines: ['國際太空站', '飛到台灣附近'] }],
     check: (e, p, { now }) => km(25.04, 121.56, p.latitude, p.longitude) <= 1000 ? { at: now, text: '國際太空站飛到台灣附近了' } : null,
   },
   {
-    id: 'nccu-full', tiers: ['hell'], source: 'youbike',
+    id: 'nccu-full', tiers: ['hell'], source: 'youbike', state: true,
     candidates: ({ youbike }) => open(youbike).some(s => nameOf(s) === NCCU) ? [{ type: 'nccu-full', lines: ['政大 YouBike 站', '全部停滿'] }] : [],
     check: (e, list, { now }) => {
       const s = open(list).find(x => nameOf(x) === NCCU);
-      return s && s.available_return_bikes === 0 ? { at: now, text: '政大 YouBike 站全部停滿了' } : null;
+      if (typeof s?.available_return_bikes !== 'number') return undefined;
+      return s.available_return_bikes === 0 ? { at: now, text: '政大 YouBike 站全部停滿了' } : null;
     },
   },
   {
-    id: 'none-empty', tiers: ['hell'], source: 'youbike',
-    candidates: () => [{ type: 'none-empty', lines: ['全台北', '沒有一站是空的'] }],
+    id: 'none-empty', tiers: ['hell'], source: 'youbike', state: true,
+    candidates: ({ youbike }) => [{ type: 'none-empty', count: open(youbike).length, lines: ['全台北', '沒有一站是空的'] }],
     check: (e, list, { now }) => {
-      const o = open(list);   // 少於 1000 站代表資料不完整，不能當真
-      return o.length >= 1000 && o.every(s => s.available_rent_bikes > 0) ? { at: now, text: '全台北沒有一站是空的' } : null;
+      const o = open(list);   // 站數比開始時少，代表資料不完整，不能當真
+      if (o.length < 1000 || o.length < e.count * 0.99) return undefined;
+      return o.every(s => s.available_rent_bikes > 0) ? { at: now, text: '全台北沒有一站是空的' } : null;
     },
   },
 ];

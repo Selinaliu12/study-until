@@ -12,9 +12,9 @@ test('清晨算的也是當天日落', () => near(taipeiSunset(at('2026-12-26T00
 test('借光：變成 0 才算，暫停營運的站不算', () => {
   const e = { type: 'empty-few', sno: '1' }, c = eventOf('empty-few').check;
   assert.equal(c(e, [st('1', 1)], { now: 9 }), null);
-  assert.equal(c(e, [st('1', 0, 5, '0')], { now: 9 }), null);
+  assert.equal(c(e, [st('1', 0, 5, '0')], { now: 9 }), undefined);
   assert.deepEqual(c(e, [st('1', 0)], { now: 9 }), { at: 9, text: '站1的 YouBike 被借光了' });
-  assert.equal(c(e, [], { now: 9 }), null);
+  assert.equal(c(e, [], { now: 9 }), undefined);
 });
 test('維基：取範圍內最早的一篇', () => {
   const pages = [['丙', '03'], ['乙', '02'], ['甲', '01']].map(([title, m]) => ({ title, timestamp: `2026-12-26T12:${m}:00Z` }));
@@ -27,7 +27,7 @@ test('太空站：在台北上空算，在地球另一邊不算', () => {
 });
 test('全台北沒有空站：資料不完整時不算', () => {
   const c = eventOf('none-empty').check, full = Array.from({ length: 1200 }, (_, i) => st(String(i), 2));
-  assert.equal(c({}, [], { now: 1 }), null); assert.equal(c({}, full.slice(0, 10), { now: 1 }), null);
+  assert.equal(c({}, [], { now: 1 }), undefined); assert.equal(c({ count: 1200 }, full.slice(0, 1150), { now: 1 }), undefined);
   assert.ok(c({}, full, { now: 1 })); assert.equal(c({}, [...full, st('x', 0)], { now: 1 }), null);
 });
 test('政大站停滿', () => {

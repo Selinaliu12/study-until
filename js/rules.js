@@ -21,11 +21,21 @@ export function decide(session, now, hit) {
   return null;
 }
 
-// 中間離開超過 2 分鐘，錯過的不補算，從回來那一刻重新看
-export function sinceFor(session, now) {
-  const { from } = windowOf(session);
-  const last = session.lastCheck ?? session.startedAt;
-  return Math.max(from, now - last > 2 * MIN ? now : last);
+// 每次查看前呼叫。since 是「從什麼時候開始算數」，平常固定在最早下課時間；
+// 中間離開太久（gap），就從回來那一刻重新看，錯過的不補算
+export function touch(session, now, gap = 2 * MIN) {
+  if (now - (session.lastCheck ?? session.startedAt) > gap) { session.since = now; session.armed = false; }
+  session.since = Math.max(session.since ?? 0, windowOf(session).from);
+  session.lastCheck = now;
+}
+
+// 「被借光」這類狀態要親眼看到變化才算：先看到還沒發生，再看到發生。
+// check 回傳 undefined 代表資料不足，不能當成「還沒發生」
+export function observe(session, ev, data, now) {
+  const hit = ev.check(session.event, data, { now, since: session.since });
+  if (!ev.state) return hit ?? null;
+  if (hit === null) session.armed = true;
+  return hit && session.armed ? hit : null;
 }
 
 export function breakDue(session, now) {
@@ -43,5 +53,7 @@ export function studied(ms) {
 // 手機時間被往回調時，把開始時間一起往回移，不然這一輪會莫名變長
 export function followClock(session, now) {
   const back = (session.lastCheck ?? now) - now;
-  if (back > 0) { session.startedAt -= back; session.lastCheck = now; }
+  if (back <= 0) return;
+  session.startedAt -= back; session.lastCheck = now;
+  if (session.since) session.since -= back;
 }

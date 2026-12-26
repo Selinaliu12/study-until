@@ -7,6 +7,7 @@ const t0 = Date.now();
 
 export const now = () => t0 + (Date.now() - t0) * speed;
 export const TICK = Math.max(250, 60_000 / speed);
+export const GAP = Math.max(2 * 60_000, 3 * TICK * speed);   // 超過這麼久沒查看，就算離開過
 
 const station = (sno, sna, rent, ret) => ({ sno, sna: `YouBike2.0_${sna}`, sarea: '文山區', act: '1', available_rent_bikes: rent, available_return_bikes: ret });
 export function fakeFetch(started, type) {
