@@ -39,3 +39,9 @@ export function studied(ms) {
   if (!h) return `${m} 分鐘`;
   return m % 60 ? `${h} 小時 ${m % 60} 分` : `${h} 小時`;
 }
+
+// 手機時間被往回調時，把開始時間一起往回移，不然這一輪會莫名變長
+export function followClock(session, now) {
+  const back = (session.lastCheck ?? now) - now;
+  if (back > 0) { session.startedAt -= back; session.lastCheck = now; }
+}

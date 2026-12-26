@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MIN, decide, sinceFor, breakDue, studied } from '../js/rules.js';
+import { MIN, decide, sinceFor, breakDue, studied, followClock } from '../js/rules.js';
 const s = { tier: 'mid', startedAt: 0 };
 
 test('最早下課時間之前發生的不算', () => assert.equal(decide(s, 59 * MIN, { at: 59 * MIN, text: 'x' }), null));
@@ -22,4 +22,10 @@ test('只有很久和地獄每 90 分鐘提醒休息，提醒 10 分鐘', () => 
 });
 test('讀書時間的寫法', () => {
   assert.equal(studied(45 * MIN), '45 分鐘'); assert.equal(studied(109 * MIN), '1 小時 49 分'); assert.equal(studied(180 * MIN), '3 小時');
+});
+test('讀到一半手機時間被往回調，已經讀的時間不變', () => {
+  const r = { tier: 'mid', startedAt: 100 * MIN, lastCheck: 130 * MIN };
+  followClock(r, 70 * MIN);
+  assert.equal(70 * MIN - r.startedAt, 30 * MIN); assert.equal(r.lastCheck, 70 * MIN);
+  followClock(r, 71 * MIN); assert.equal(71 * MIN - r.startedAt, 31 * MIN);
 });
