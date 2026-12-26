@@ -29,10 +29,10 @@ export function bikeSvg(t){
   </g>
   <path d="M275 60H323M277 70H321M279 80H319M286 52 289 89M299 52V89M312 52 309 89" stroke="var(--weave)" stroke-width="1.6"/>
   <path d="M187 201C226 198 252 168 262 112" stroke="var(--shine)" stroke-width="2"/>
-  ${t==='day'?'<path d="M31 212V288" stroke="var(--soft)" stroke-width="3"/>':''}
+  ${(t==='day'||t==='home')?'<path d="M31 212V288" stroke="var(--soft)" stroke-width="3"/>':''}
   <circle cx="294" cy="108" r="9" fill="${t==='sun'?'#fff6d8':'#f5b414'}" style="filter:drop-shadow(0 0 7px ${t==='sun'?'#fff':'#f5b414'})"/>
   <g filter="url(#f-${t})"><circle cx="180" cy="196" r="20" fill="var(--metal)"/><path class="arm" stroke="var(--tyre)" stroke-width="7"/></g>
-  <path class="ped" stroke="${t==='day'?'#f5b414':'var(--soft)'}" stroke-width="9"/>
+  <path class="ped" stroke="${(t==='day'||t==='home')?'#f5b414':'var(--soft)'}" stroke-width="9"/>
   </svg>`;
 }
 export function turnBike(s,deg){

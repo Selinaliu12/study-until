@@ -3,15 +3,15 @@ let mono=0, wall=Date.parse('2026-12-26T20:00:00+08:00'), id=1; const T=new Map(
 Date.now=()=>wall; performance.now=()=>mono;
 globalThis.setTimeout=(f,ms=0)=>{T.set(id,{f,at:mono+ms});return id++};globalThis.setInterval=(f,ms)=>{T.set(id,{f,at:mono+ms,ev:ms});return id++};
 globalThis.clearTimeout=globalThis.clearInterval=i=>T.delete(i);
-globalThis.requestAnimationFrame=()=>0;globalThis.cancelAnimationFrame=()=>{};
+globalThis.scrollTo=()=>{};globalThis.requestAnimationFrame=()=>0;globalThis.cancelAnimationFrame=()=>{};
 export const flush=async()=>{for(let i=0;i<5;i++)await new Promise(r=>R(r))};
 export async function go(ms){const end=mono+ms;for(;;){let n=null;for(const[i,t]of T)if(t.at<=end&&(!n||t.at<n[1].at))n=[i,t];if(!n)break;wall+=n[1].at-mono;mono=n[1].at;if(n[1].ev)n[1].at+=n[1].ev;else T.delete(n[0]);n[1].f();await flush();}wall+=end-mono;mono=end;await flush();}
 export const freeze=ms=>{wall+=ms;};           // 頁面凍結：時鐘走、定時器不走
 export const jump=freeze;
-const els={};const mk=()=>({style:{},dataset:{},classList:{s:new Set(),add(x){this.s.add(x)},remove(x){this.s.delete(x)}},hidden:false,textContent:'',innerHTML:'',setAttribute(){},focus(){},replaceChildren(...n){this.textContent=n.map(x=>x.textContent).join('|')},querySelector:()=>mk(),querySelectorAll:()=>[]});
+const els={};const mk=()=>({style:{},dataset:{},classList:{s:new Set(),add(x){this.s.add(x)},remove(x){this.s.delete(x)}},hidden:false,textContent:'',innerHTML:'',setAttribute(){},focus(){},append(){},showModal(){},close(){},replaceChildren(...n){this.textContent=n.map(x=>x.textContent).join('|')},querySelector:()=>mk(),querySelectorAll:()=>[]});
 export const $=s=>els[s]??=mk();
 const stops=[mk(),mk(),mk(),mk()];const L={};
-globalThis.document={body:{dataset:{}},hidden:false,querySelector:$,querySelectorAll:()=>stops,createElement:mk,addEventListener:(k,f)=>L[k]=f};
+globalThis.document={body:{dataset:{}},hidden:false,querySelector:$,querySelectorAll:s=>s.startsWith('.stops')?stops:[],createElement:mk,addEventListener:(k,f)=>L[k]=f};
 globalThis.matchMedia=()=>({matches:true});globalThis.location={search:'',hostname:'x.test'};
 const m=new Map();Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}});
 export const store=m,locks=[];export let lockDelay={p:null};
@@ -22,5 +22,6 @@ export const vis=async h=>{document.hidden=h;L.visibilitychange();await flush()}
 export const scr=()=>document.body.dataset.screen;export const clock=()=>new Date(wall).toLocaleTimeString('zh-TW',{hour12:false});
 export const st=(sno,r)=>({sno,sna:'YouBike2.0_站'+sno,sarea:'文山區',act:'1',available_rent_bikes:r,available_return_bikes:5});
 export const iso=ms=>new Date(wall+ms).toISOString();
-export async function start(l){await import('../../js/main.js');await flush();stops[l].onclick();await flush();$('#go').onclick();await flush();}
+export async function openPick(){await import('../../js/main.js');await flush();$('#begin').onclick();await flush();}
+export async function start(l){await openPick();stops[l].onclick();await flush();$('#go').onclick();await flush();}
 export const rep=(...x)=>console.log(process.argv[2],clock(),scr(),'|',$('#time').textContent,$('#doneSay').textContent,$('#total').textContent,...x);

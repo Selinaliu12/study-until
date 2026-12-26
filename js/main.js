@@ -4,21 +4,29 @@ import { load, loadAll } from './sources.js';
 import { save, restore } from './store.js';
 import { bikeSvg, turnBike } from './bike.js';
 import { attachPedal } from './pedal.js';
+import { addRound } from './journal.js';
+import { change, renderHome, renderLog } from './home.js';
 import { now, TICK, GAP, STALE, fakeFetch } from './dev.js';
 
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let data = null, level = 1, loadedAt = 0, picks = {}, picked = null, session = null, timer = 0, busy = false;
 
-for (const [box, theme] of [['#bikeDay', 'day'], ['#bikeNight', 'night'], ['#bikeSun', 'sun']]) $(box).innerHTML = bikeSvg(theme);
-turnBike($('#bikeSun svg'), 90);
+for (const [box, theme] of [['#bikeHome', 'home'], ['#bikeDay', 'day'], ['#bikeNight', 'night'], ['#bikeSun', 'sun']]) $(box).innerHTML = bikeSvg(theme);
+turnBike($('#bikeHome svg'), 60); turnBike($('#bikeSun svg'), 90);
 
-function show(name) { document.body.dataset.screen = name; for (const s of ['pick', 'read', 'done']) $(`#${s}`).hidden = s !== name; }
+function show(name) { document.body.dataset.screen = name; for (const s of ['home', 'log', 'pick', 'read', 'done']) $(`#${s}`).hidden = s !== name; }
 function sentence(el, lines) {           // 用 textContent，站名和條目標題不會被當成程式碼
   el.replaceChildren(...['讀到', ...lines, '為止'].map((t, i, all) => {
     const n = document.createElement(i === 0 || i === all.length - 1 ? 'small' : 'span'); n.textContent = t; return n;
   }));
 }
+
+/* 首頁與紀錄 */
+function openTab(name) { (name === 'log' ? renderLog : renderHome)(); show(name); scrollTo(0, 0); }
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => openTab(b.dataset.tab);
+$('#begin').onclick = $('#retry').onclick = () => openPick();
+$('#back').onclick = () => openTab('home');
 
 /* 選時間 */
 const stops = [...document.querySelectorAll('.stops button')];
@@ -39,10 +47,12 @@ const pedal = attachPedal($('#bikeDay svg'), {
 });
 stops.forEach((b, i) => { b.onclick = () => pedal.rideTo(i); });
 $('#again').onclick = () => pick(picked);
-$('#retry').onclick = openPick;
+let asked = 0;
 async function openPick() {
+  const mine = ++asked;
   show('pick'); data = null; picks = {}; $('#hint').textContent = '踩踏板，決定要讀多久'; pick();
   const got = await loadAll(fakeFetch(false));
+  if (mine !== asked) return;            // 等的時候又重開了一次，只認最新的
   data = got; loadedAt = now(); picks = {}; pick();
 }
 const stale = () => data && now() - loadedAt > STALE;
@@ -88,15 +98,22 @@ async function tick() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   if (want) keepAwake();
-  if (session) tick(); else if (document.body.dataset.screen === 'pick' && stale()) redraw();
+  const at = document.body.dataset.screen;
+  if (session) tick(); else if (at === 'pick' && stale()) redraw(); else if (at === 'home' || at === 'log') openTab(at);   // 可能已經跨日
 });
 
 let hold = 0; const stop = $('#stop');
 const letGo = () => { clearTimeout(hold); stop.classList.remove('holding'); };
-stop.onpointerdown = () => { letGo(); stop.classList.add('holding'); hold = setTimeout(() => { letGo(); leave(); openPick(); }, 1200); };
+stop.onpointerdown = () => { letGo(); stop.classList.add('holding'); hold = setTimeout(quit, 1200); };
 stop.onpointerup = stop.onpointerleave = stop.onpointercancel = letGo;
 stop.oncontextmenu = e => e.preventDefault();
-stop.onkeydown = e => { if (e.key === 'Enter' && confirm('要提早結束這一輪嗎？')) { leave(); openPick(); } };
+stop.onkeydown = e => { if (e.key === 'Enter' && confirm('要提早結束這一輪嗎？')) quit(); };
+// 提早結束：讀了就是讀了，時數照算
+function quit() {
+  const s = session; if (!s) return;
+  change(j => addRound(j, { startedAt: s.startedAt, at: Math.min(now(), windowOf(s).to), text: '提早結束', early: true }));
+  leave(); openTab('home');
+}
 function leave() { clearInterval(timer); letGo(); letSleep(); session = null; save(null); }
 
 /* 下課了 */
@@ -104,11 +121,13 @@ function leave() { clearInterval(timer); letGo(); letSleep(); session = null; sa
 function finish(s, result) {
   const { reason, at, text } = result, total = studied(at - s.startedAt);
   clearInterval(timer); letGo(); session = null; save({ ...s, result });
+  change(j => addRound(j, { startedAt: s.startedAt, at, text }));   // 重新整理會再走到這裡，但同一輪只記一次
   dim = setTimeout(letSleep, 10 * MIN);
   $('#time').textContent = new Date(at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
   $('#doneSay').textContent = text; $('#total').textContent = `你讀了 ${total}`; $('#done').dataset.reason = reason; show('done'); $('#doneSay').focus();
 }
 $('#more').onclick = () => { leave(); openPick(); };
+$('#toHome').onclick = () => { leave(); openTab('home'); };
 
 // 一秒畫 12 次就夠順，連開好幾小時比較省電
 let drawn = 0;
@@ -117,4 +136,4 @@ pedal.set(1);
 const old = restore(now());
 if (old?.result) { keepAwake(); finish(old, old.result); }
 else if (old) { session = old; openRead(); }
-else openPick();
+else openTab('home');

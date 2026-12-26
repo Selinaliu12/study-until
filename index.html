@@ -10,9 +10,24 @@
 <link rel="stylesheet" href="style.css">
 <script type="module" src="js/main.js"></script>
 </head>
-<body data-screen="pick">
-<section class="phone day pick" id="pick" aria-label="選時間">
-  <p class="hint" id="hint" role="status">踩踏板，決定要讀多久</p>
+<body data-screen="home">
+<section class="phone day home" id="home" aria-label="首頁" hidden>
+  <p class="date" id="date"></p>
+  <div id="bikeHome"></div>
+  <div class="meter in"><div class="charge" id="todayFill"></div></div>
+  <div class="today"><p><span id="todayWord"></span><strong id="todayTime"></strong></p><button id="goal"></button></div>
+  <div class="todo in"><h2>今天要讀完</h2><ul id="todos"></ul><form id="todoForm"><input id="todoText" aria-label="寫下一個目標" placeholder="寫下一個目標" maxlength="40" enterkeyhint="done" autocomplete="off"><button>加入</button></form></div>
+  <div class="dock"><button class="key go up" id="begin">開始讀</button><nav class="tabs" aria-label="主選單"><button data-tab="home" aria-current=page><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>首頁</button><button data-tab="log"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>紀錄</button></nav></div>
+  <dialog id="goalBox" aria-labelledby="goalTitle"><h2 id="goalTitle">每天要讀多久</h2><div class="hours"><button class="key up" data-goal="60">1 小時</button><button class="key up" data-goal="120">2 小時</button><button class="key up" data-goal="180">3 小時</button><button class="key up" data-goal="240">4 小時</button><button class="key up" data-goal="360">6 小時</button><button class="key up" data-goal="480">8 小時</button></div><button class="none" data-goal="0">先不設定</button></dialog>
+</section>
+<section class="phone day log" id="log" aria-label="紀錄" hidden>
+  <p class="date">一共讀了</p><p class="sum"><strong id="sum"></strong><span id="count"></span></p>
+  <h2 id="weekSum"></h2><div class="week" id="week"></div>
+  <h2 id="roundsTitle">讀到這些事為止</h2><ul class="rounds" id="rounds"></ul>
+  <div class="dock"><nav class="tabs" aria-label="主選單"><button data-tab="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>首頁</button><button data-tab="log" aria-current=page><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>紀錄</button></nav></div>
+</section>
+<section class="phone day pick" id="pick" aria-label="選時間" hidden>
+  <div class="top"><button id="back" aria-label="回首頁"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><p class="hint" id="hint" role="status">踩踏板，決定要讀多久</p></div>
   <div id="bikeDay"></div>
   <div class="meter in"><div class="charge" id="charge"></div></div>
   <div class="stops" role="group" aria-label="要讀多久">
@@ -33,7 +48,7 @@
   <p class="time" id="time"></p>
   <h2 class="say" id="doneSay" tabindex="-1"></h2>
   <p class="total" id="total"></p>
-  <div class="row one"><button class="key up" id="more">再來一輪</button></div>
+  <div class="row"><button class="key up" id="toHome">回首頁</button><button class="key up" id="more">再來一輪</button></div>
 </section>
 </body>
 </html>
